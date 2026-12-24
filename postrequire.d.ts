@@ -37,7 +37,7 @@ declare namespace postrequire
 declare function postrequire
 (
     id: string,
-    stubsOrHook?: Readonly<Partial<postrequire.PostrequireStubs>> | postrequire.PostrequireHook
+    stubsOrHook?: Readonly<Partial<postrequire.PostrequireStubs>> | postrequire.PostrequireHook,
 ):
 any;
 

@@ -1,13 +1,14 @@
 'use strict';
 
-const { parallel, series, task } = require('gulp');
+const { parallel, series, src, task }   = require('gulp');
+const syncReadable                      = require('sync-readable');
 
 task
 (
     'clean',
     async () =>
     {
-        const { rm } = require('fs/promises');
+        const { rm } = require('node:fs/promises');
 
         const options = { force: true, recursive: true };
         await rm('coverage', options);
@@ -17,31 +18,27 @@ task
 task
 (
     'lint',
-    async () =>
-    {
-        const { lint } = require('@fasttime/lint');
+    syncReadable
+    (
+        async () =>
+        {
+            const { default: gulpESLintNew } = await import('gulp-eslint-new');
 
-        await
-        lint
-        (
-            {
-                src:
+            const stream =
+            src
+            (
                 [
-                    'postrequire.{js,d.ts}',
+                    '*.{js,json,mjs,ts}',
                     'test/**/*.js',
-                    '!test/modules/import-postrequire.js',
                     '!test/modules/malformed.js',
                 ],
-                envs:           'node',
-                parserOptions:  { project: 'tsconfig.json' },
-            },
-            {
-                src:        ['gulpfile.js', 'test/modules/import-postrequire.js'],
-                jsVersion:  2020,
-                envs:       'node',
-            },
-        );
-    },
+            )
+            .pipe(gulpESLintNew({ warnIgnored: true }))
+            .pipe(gulpESLintNew.format('compact'))
+            .pipe(gulpESLintNew.failAfterError());
+            return stream;
+        },
+    ),
 );
 
 task
