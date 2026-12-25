@@ -28,6 +28,7 @@
   "scripts": {
     "build": "npm install && gulp",
     "coverage": "c8 --reporter=html --reporter=text-summary npm test",
+    "release": "git add CHANGELOG.md && npm version -f -m \"Release %s\"",
     "test": "mocha --check-leaks test/**/*.spec.js"
   },
   "devDependencies": {
