@@ -97,8 +97,8 @@ function patchApplyCall(stubsOrHook)
     return undo;
 }
 
-// In Node.js 14.17.1 and later, Module.prototype._compile does not invoke call or apply on the CJS
-// module wrapper.
+// In Node.js 14.17.1 and later, `Module.prototype._compile` does not invoke call or apply on the
+// CJS module wrapper.
 // This patch attempts to restore the previous behavior.
 function patchCompile()
 {
@@ -134,7 +134,7 @@ function patchCompile()
 }
 
 // In Node.js 0.x, require incorrectly uses the global object as a second parameter in a call to
-// Module._load.
+// `Module._load`.
 function patchLegacyNode()
 {
     var _load = Module._load;
@@ -159,8 +159,11 @@ function postrequire(id, stubsOrHook)
             inspect(stubsOrHook)
         );
     }
+    var resolveFilename = Module._resolveFilename;
+    if (resolveFilename == null) // `Module._resolveFilename` is not defined in Bun.
+        throw Error('Runtime not supported');
     var cache = Module._cache;
-    var filename = Module._resolveFilename(id, parentModule);
+    var filename = resolveFilename(id, parentModule);
     var cachedModule = cache[filename];
     var _require = parentModule.require;
     cache[filename] = undefined;

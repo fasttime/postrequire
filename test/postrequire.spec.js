@@ -757,6 +757,35 @@ describe
 
         it
         (
+            'throws in an unsupported runtime',
+            function ()
+            {
+                var postrequire = require(POSTREQUIRE_PATH);
+                var Module = module.constructor;
+                var _resolveFilename = Module._resolveFilename;
+                Module._resolveFilename = undefined;
+                try
+                {
+                    assert.throws
+                    (
+                        postrequire.bind(null, SOME_MODULE),
+                        function (actualError)
+                        {
+                            assert.strictEqual(actualError.constructor, Error);
+                            assert.strictEqual(actualError.message, 'Runtime not supported');
+                            return true;
+                        }
+                    );
+                }
+                finally
+                {
+                    Module._resolveFilename = _resolveFilename;
+                }
+            }
+        );
+
+        it
+        (
             'throws on nonexistent module',
             function ()
             {
@@ -820,7 +849,10 @@ describe
                     function ()
                     {
                         var semver = require('semver');
-                        if (!semver.satisfies(process.version, '12 >=12.19 || >=14'))
+                        var supported =
+                        semver.satisfies
+                        (process.version, '12 >=12.19 || >=14', { includePrerelease: true });
+                        if (!supported)
                             this.skip();
                         var promise =
                         require('./modules/import-postrequire').then
