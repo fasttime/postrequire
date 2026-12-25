@@ -2,7 +2,7 @@
 
 ## Overview
 
-**postrequire** is a Node.js utility that can load a module multiple times, rerunning any
+**postrequire** is a Node.js utility that can load a CommonJS module multiple times, rerunning any
 initialization code contained in that module.
 The newly created module is discarded immediately, without being stored in the module cache or added
 to the children list of the parent module.
@@ -12,7 +12,8 @@ the first time.
 
 ```js
 var postrequire = require("postrequire");
-// Like `require("./my-module")`, except new module is not cached.
+// Like `require("./my-module")`, except the new module is not cached and `module.parent` is
+// `undefined`.
 var obj1 = postrequire("./my-module");
 // ...
 var obj2 = postrequire("./my-module"); // Rerunning initialization code.
@@ -20,18 +21,18 @@ var obj2 = postrequire("./my-module"); // Rerunning initialization code.
 
 ## Stubbing CommonJS variables
 
-It is also possible to modify the values of the CommonJS global‐like variables `exports`, `require`,
-`module`, `__filename` and `__dirname` inside the module being loaded with custom values.
+It is also possible to replace the values of the CommonJS global‐like variables `exports`,
+`require`, `module`, `__filename` and `__dirname` inside the module being loaded with custom values.
 The value of `this` at module level can be modified, too.
 
-In order to modify the value of one or more of the identifiers inside the new modules, a second
+In order to modify the value of one or more of the identifiers inside the new module, a second
 parameter must be passed to `postrequire`.
 
-If the second parameter is a regular object, the values of any defined properties having the name of
+If the second parameter is a regular object, the values of any of its properties having the name of
 a CommonJS variable or `this` will be used to replace the values of their respective identifiers
 inside the module.
 
-Another option is passing a callback function as a second parameter.
+Another option is to pass a callback function as the second parameter.
 The callback is called with an object as a single argument before the module is loaded.
 The object passed to the callback contains name‐value property mappings for all CommonJS variables
 and `this` as they would regularly occur inside the new module.
@@ -53,7 +54,7 @@ postrequire("./real-module", { __filename: "/tmp/fake-module.js", __dirname: "/t
 ```
 
 `node main.js` outputs
-```
+```text
 The pathname of this module is /tmp/fake-module.js
 This module is located inside /tmp
 ```
@@ -77,7 +78,7 @@ function withTransitivePostrequire(stubs)
 var postrequire = require("postrequire");
 // Load a module and all its descendant modules without using the cache.
 // NOTE: This will result in a stack overflow error if any circular dependencies are encountered.
-var imports = postrequire("semver", withTransitivePostrequire);
+var imports = postrequire("./my-module", withTransitivePostrequire);
 ```
 
 ### Example 3: Pretending to be a browser with JSDOM
@@ -97,7 +98,7 @@ if (typeof window !== "undefined")
 // main.js
 const jsdom = require("jsdom");
 const postrequire = require("postrequire");
-const window = new jsdom.JSDOM("");
+const { window } = new jsdom.JSDOM("");
 Object.setPrototypeOf(global, window); // Make properties of the window object available globally.
 postrequire
 (
@@ -114,7 +115,7 @@ postrequire
 ```
 
 `node main.js` outputs
-```
+```text
 Browser window found!
 ```
 
@@ -123,6 +124,9 @@ Browser window found!
 ### [import-fresh](https://github.com/sindresorhus/import-fresh)
 
 * Does not run in older versions of Node.js.
+* Transitively reloads all modules the target depends on.
+* Pollutes the module cache.
+* Asynchronous usage.
 
 ### [proxyquire](https://github.com/thlorenz/proxyquire)
 
@@ -133,14 +137,14 @@ Browser window found!
 
 ### [rewire](https://github.com/jhnns/rewire)
 
+* Does not run in older versions of Node.js.
 * Adds new modules to the children list of the parent module.
 * Creates new exports when required multiple times in the same module, i.e.
   `require("rewire") !== require("rewire")` always.
-* Does not run in older versions of Node.js.
 
 ### [Stealthy-Require](https://github.com/analog-nico/stealthy-require)
 
-* Transitively reloads all modules required by another module at load time.
+* Transitively reloads all modules the target depends on.
 * Adds new modules to the children list of the parent module.
 * Complicated usage.
 
