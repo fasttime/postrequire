@@ -43,5 +43,8 @@
     "semver": "5",
     "sync-readable": "latest"
   },
+  "engines": {
+    "node": "*"
+  },
   "types": "postrequire.d.ts"
 }

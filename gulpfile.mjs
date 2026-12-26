@@ -1,15 +1,13 @@
-'use strict';
-
-const { parallel, series, src, task }   = require('gulp');
-const syncReadable                      = require('sync-readable');
+import { rm }                           from 'node:fs/promises';
+import { fileURLToPath }                from 'node:url';
+import { parallel, series, src, task }  from 'gulp';
+import syncReadable                     from 'sync-readable';
 
 task
 (
     'clean',
     async () =>
     {
-        const { rm } = require('node:fs/promises');
-
         const options = { force: true, recursive: true };
         await rm('coverage', options);
     },
@@ -47,7 +45,8 @@ task
     async () =>
     {
         const { default: c8js } = await import('c8js');
-        const mochaPath = require.resolve('mocha/bin/mocha');
+
+        const mochaPath = fileURLToPath(import.meta.resolve('mocha/bin/mocha'));
         await c8js
         (
             mochaPath,

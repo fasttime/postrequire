@@ -13,15 +13,9 @@ await createConfig
     noParserConfig,
     {
         files:              ['**/*.js'],
-        ignores:
-        ['gulpfile.js', 'test/modules/import-postrequire.js', 'test/modules/malformed.js'],
+        ignores:            ['test/modules/import-postrequire.js', 'test/modules/malformed.js'],
         jsVersion:          5,
         languageOptions:    { globals: globals.node, sourceType: 'commonjs' },
-    },
-    {
-        files:              ['gulpfile.js'],
-        jsVersion:          2025,
-        languageOptions:    { sourceType: 'commonjs' },
     },
     {
         files:              ['test/modules/import-postrequire.js'],
@@ -36,6 +30,7 @@ await createConfig
         files:              ['*.mjs'],
         jsVersion:          2025,
         languageOptions:    { globals: globals.nodeBuiltin },
+        settings:           { n: { version: '>=26' } },
     },
     {
         files:              ['**/*.ts'],
