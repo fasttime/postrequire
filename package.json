@@ -1,6 +1,6 @@
 {
   "name": "postrequire",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "(Re)runs initialization code contained in a Node.js module.",
   "keywords": [
     "mock",

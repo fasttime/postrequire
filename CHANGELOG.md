@@ -1,3 +1,9 @@
+<a name="v2.0.1"></a>
+## [v2.0.1](https://github.com/fasttime/postrequire/releases/tag/v2.0.1) (2026-12-27)
+
+* Calling `postrequire` in an unsupported runtime such as Bun now throws an error with the message “Runtime not supported”.
+* Updated documentation.
+
 <a name="v2.0.0"></a>
 ## [v2.0.0](https://github.com/fasttime/postrequire/releases/tag/v2.0.0) (2022-08-08)
 
